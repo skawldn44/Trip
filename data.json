@@ -1,0 +1,123 @@
+{
+ "title": "San Francisco",
+ "start": "2027-01-15",
+ "n": 5,
+ "cur": "₩",
+ "theme": {
+  "acc": "#7c8cf0",
+  "bg": null,
+  "pawn": {
+   "t": "e",
+   "v": "🚶"
+  },
+  "mode": "auto",
+  "shape": "c",
+  "size": 58,
+  "line": "dot",
+  "lw": 3,
+  "amp": 27,
+  "font": "sans",
+  "titles": true,
+  "dates": true,
+  "motion": true,
+  "veil": 55,
+  "cut": 40
+ },
+ "days": [
+  {
+   "title": "Departure",
+   "items": [
+    {
+     "id": "dy8eznk",
+     "time": "09:30",
+     "title": "Fly to Kansai",
+     "place": "Incheon Airport",
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [],
+     "photos": []
+    },
+    {
+     "id": "fzevytg",
+     "time": "15:00",
+     "title": "Hotel check-in",
+     "place": "Namba, Osaka",
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [],
+     "photos": []
+    }
+   ],
+   "photos": []
+  },
+  {
+   "title": "Food streets",
+   "items": [
+    {
+     "id": "w7b3wna",
+     "time": "11:00",
+     "title": "Dotonbori walk",
+     "place": "Dotonbori",
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [],
+     "photos": []
+    },
+    {
+     "id": "skti1s8",
+     "time": "18:00",
+     "title": "Sushi dinner",
+     "place": "Namba",
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [],
+     "photos": []
+    }
+   ],
+   "photos": []
+  },
+  {
+   "title": "History day",
+   "items": [
+    {
+     "id": "pj8rfgd",
+     "time": "10:00",
+     "title": "Osaka Castle",
+     "place": "Osaka Castle",
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [],
+     "photos": []
+    }
+   ],
+   "photos": []
+  },
+  {
+   "title": "Free day",
+   "items": [],
+   "photos": []
+  },
+  {
+   "title": "Back home",
+   "items": [
+    {
+     "id": "09enh5n",
+     "time": "13:00",
+     "title": "Fly home",
+     "place": "Kansai Airport",
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [],
+     "photos": []
+    }
+   ],
+   "photos": []
+  }
+ ]
+}
