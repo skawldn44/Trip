@@ -28,10 +28,10 @@
    "title": "Departure",
    "items": [
     {
-     "id": "dy8eznk",
-     "time": "22:30",
-     "title": "Fly to SF",
-     "place": "Incheon Airport",
+     "id": "fzevytg",
+     "time": "15:00",
+     "title": "",
+     "place": "Namba, Osaka",
      "memo": "",
      "budget": "",
      "prep": [],
@@ -39,10 +39,10 @@
      "photos": []
     },
     {
-     "id": "fzevytg",
-     "time": "15:00",
-     "title": "Hotel check-in",
-     "place": "Namba, Osaka",
+     "id": "dy8eznk",
+     "time": "22:30",
+     "title": "Fly to SF",
+     "place": "Incheon Airport",
      "memo": "",
      "budget": "",
      "prep": [],
