@@ -13,7 +13,7 @@
   "mode": "auto",
   "shape": "c",
   "size": 70,
-  "line": "dot",
+  "line": "dash",
   "lw": 3,
   "amp": 27,
   "font": "sans",
