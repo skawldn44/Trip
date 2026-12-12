@@ -114,9 +114,10 @@ const sample=()=>({title:'Osaka, 5 days',start:'2027-01-15',n:5,cur:'₩',pos:nu
 let S,view={t:'none'},prev=null,lastCur;
 const gh=(path,o={})=>fetch(`https://api.github.com/repos/${AUTH.repo}${path?'/'+path:''}`,{...o,headers:{Authorization:'Bearer '+AUTH.token,Accept:'application/vnd.github+json','Content-Type':'application/json',...(o.headers||{})}});
 const b64=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
-async function shaOf(path){const r=await gh(`contents/${path}?ref=${AUTH.branch}`);if(r.status===404)return null;if(!r.ok)throw r;return (await r.json()).sha||null}
+async function shaOf(path){const r=await gh(`contents/${path}?ref=${AUTH.branch}&_=${Date.now()}`,{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw r;return (await r.json()).sha||null}
 let wq=Promise.resolve();const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function put(path,c64,msg,fresh){const run=async()=>{for(let t=0;t<4;t++){const body={message:msg,content:c64,branch:AUTH.branch};if(!fresh){const sh=await shaOf(path);if(sh)body.sha=sh}const r=await gh('contents/'+path,{method:'PUT',body:JSON.stringify(body)});if(r.ok){await sleep(900);return r.json()}if(t===3||(r.status!==409&&r.status!==422))throw r;await sleep(1200*(t+1))}};const q=wq.then(run,run);wq=q.catch(()=>{});return q}
+const shas={};
+function put(path,c64,msg,fresh){const run=async()=>{for(let t=0;t<4;t++){const body={message:msg,content:c64,branch:AUTH.branch};if(!fresh){const sh=shas[path]||await shaOf(path);if(sh)body.sha=sh}const r=await gh('contents/'+path,{method:'PUT',body:JSON.stringify(body)});if(r.ok){const j=await r.json();if(!fresh)shas[path]=j.content&&j.content.sha;await sleep(900);return j}delete shas[path];if(t===3||(r.status!==409&&r.status!==422))throw r;await sleep(1200*(t+1))}};const q=wq.then(run,run);wq=q.catch(()=>{});return q}
 async function uploadPhoto(d,pre){const path=`photos/${pre}-${uid()}${uid()}.jpg`;try{await put(path,d.split(',')[1],'Add photo',true);cache[path]=d;return path}catch(e){alert('Photo upload failed: '+await why(e));return null}}
 async function ghRead(){const r=await gh(`contents/data.json?ref=${AUTH.branch}`,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}});if(r.status===401){localStorage.removeItem('tb_auth');AUTH=null;return null}return r.ok?JSON.parse(await r.text()):null}
 async function load(){
@@ -129,14 +130,18 @@ async function load(){
  S.days.forEach(d=>{d.photos=d.photos||[];d.items.forEach(i=>Object.assign(i,{prep:i.prep||[],links:i.links||[],photos:i.photos||[],budget:i.budget||''}))});
  setStat('');render(true);
 }
-let timer,saving=false,dirty=false;
+let timer,rt,saving=false,dirty=false;
 function setStat(t){const e=$('#stat');e.style.display=t?'block':'none';e.textContent=t;e.className='sub'+(t.startsWith('Not')?' err':'');if(t==='Saved')setTimeout(()=>{if(e.textContent==='Saved')setStat('')},2000)}
 async function why(e){if(e instanceof Response){let m='';try{m=(await e.clone().json()).message||''}catch(x){}
  if(e.status===401)return 'token invalid, please log in again';
  if(e.status===403||e.status===404)return `the token cannot write to this repository (needs Contents: Read and write) [${e.status}]`;
  return `GitHub ${e.status} ${m}`}return 'network error'}
-async function push(){if(saving)return;saving=true;try{while(dirty){dirty=false;await put('data.json',b64(JSON.stringify(S,null,1)),'Update trip data')}setStat('Saved')}catch(e){dirty=true;setStat('Not saved: '+await why(e)+'. Tap this box to retry.')}saving=false}
-function save(){if(RO)return;dirty=true;setStat('Saving…');clearTimeout(timer);timer=setTimeout(push,1500)}
+async function synced(){try{const r=await ghRead();return !!r&&JSON.stringify(r)===JSON.stringify(S)}catch(e){return false}}
+async function push(){if(saving)return;saving=true;clearTimeout(rt);setStat('Saving…');
+ try{while(dirty){dirty=false;await put('data.json',b64(JSON.stringify(S,null,1)),'Update trip data')}setStat('Saved')}
+ catch(e){const w=await why(e);if(await synced()){dirty=false;setStat('Saved')}else{dirty=true;setStat('Not saved: '+w+'. Tap this box to retry.');rt=setTimeout(()=>{if(dirty)push()},10000)}}
+ saving=false}
+function save(){if(RO)return;dirty=true;setStat('Saving…');clearTimeout(rt);clearTimeout(timer);timer=setTimeout(push,1500)}
 const dt=i=>{const d=new Date(S.start+'T00:00:00');d.setDate(d.getDate()+i);return d};
 const short=i=>dt(i).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const long=i=>dt(i).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
@@ -176,7 +181,7 @@ const goto=()=>{render();const n=document.querySelector('.node.cur');n&&n.scroll
 $('#prev').onclick=()=>{prev=Math.max(-1,Math.min(S.n,cur()-1));goto()};
 $('#next').onclick=()=>{prev=Math.max(-1,Math.min(S.n,cur()+1));goto()};
 $('#today').onclick=()=>{prev=null;goto()};
-$('#gear').onclick=()=>openSheet({t:'set'});$('#lock').onclick=()=>openSheet({t:'auth'});$('#stat').onclick=()=>{if(dirty)push()};
+$('#gear').onclick=()=>openSheet({t:'set'});$('#lock').onclick=()=>openSheet({t:'auth'});$('#stat').onclick=()=>{clearTimeout(rt);dirty=true;push()};
 function tick(){if(S&&prev==null&&cur()!==lastCur)goto()}
 setInterval(tick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});addEventListener('focus',tick);
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>S&&theme());
