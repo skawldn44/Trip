@@ -1,10 +1,10 @@
 {
  "title": "San Francisco",
- "start": "2027-01-15",
- "n": 5,
- "cur": "₩",
+ "start": "2026-12-21",
+ "n": 8,
+ "cur": "$",
  "theme": {
-  "acc": "#7c8cf0",
+  "acc": "#ffffff",
   "bg": null,
   "pawn": {
    "t": "e",
@@ -117,6 +117,18 @@
      "photos": []
     }
    ],
+   "photos": []
+  },
+  {
+   "items": [],
+   "photos": []
+  },
+  {
+   "items": [],
+   "photos": []
+  },
+  {
+   "items": [],
    "photos": []
   }
  ]
