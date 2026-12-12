@@ -83,6 +83,8 @@ label.k{display:block;font-size:12px;color:var(--mute);margin:16px 0 6px}
 input[type=range]{padding:0;background:none;accent-color:var(--acc)}
 #acc{width:44px;height:36px;padding:0;border:0;background:none;cursor:pointer}
 body.nomo *{transition-duration:.01s!important;animation:none!important}
+#stat{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;background:var(--card);border-radius:99px;padding:6px 14px;box-shadow:0 6px 20px var(--sh);font-size:13px;max-width:92%;text-align:center}
+.err{color:#d9534f!important;border:1px solid #d9534f;border-radius:14px!important}
 .ro .edit{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
@@ -110,11 +112,12 @@ const sample=()=>({title:'Osaka, 5 days',start:'2027-01-15',n:5,cur:'₩',pos:nu
  {title:'Food streets',items:[mk('11:00','Dotonbori walk','Dotonbori'),mk('18:00','Sushi dinner','Namba')],photos:[]},
  {title:'History day',items:[mk('10:00','Osaka Castle','Osaka Castle')],photos:[]},{title:'Free day',items:[],photos:[]},{title:'Back home',items:[mk('13:00','Fly home','Kansai Airport')],photos:[]}]});
 let S,view={t:'none'},prev=null,lastCur;
-const gh=(path,o={})=>fetch(`https://api.github.com/repos/${AUTH.repo}${path?'/'+path:''}`,{...o,headers:{Authorization:'Bearer '+AUTH.token,Accept:'application/vnd.github+json',...(o.headers||{})}});
+const gh=(path,o={})=>fetch(`https://api.github.com/repos/${AUTH.repo}${path?'/'+path:''}`,{...o,headers:{Authorization:'Bearer '+AUTH.token,Accept:'application/vnd.github+json','Content-Type':'application/json',...(o.headers||{})}});
 const b64=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
-async function shaOf(path){const dir=path.includes('/')?path.slice(0,path.lastIndexOf('/')):'';const r=await gh(`contents/${dir}?ref=${AUTH.branch}`);if(r.status===404)return null;if(!r.ok)throw r;const f=(await r.json()).find(x=>x.path===path);return f?f.sha:null}
-async function put(path,c64,msg,fresh){for(let t=0;t<2;t++){const body={message:msg,content:c64,branch:AUTH.branch};if(!fresh){const sh=await shaOf(path);if(sh)body.sha=sh}const r=await gh('contents/'+path,{method:'PUT',body:JSON.stringify(body)});if(r.ok)return r.json();if(r.status!==409&&r.status!==422)throw r}throw new Error('conflict')}
-async function uploadPhoto(d,pre){const path=`photos/${pre}-${uid()}${uid()}.jpg`;try{await put(path,d.split(',')[1],'Add photo',true);cache[path]=d;return path}catch(e){alert('Photo upload failed. Check that your token can write to this repository.');return null}}
+async function shaOf(path){const r=await gh(`contents/${path}?ref=${AUTH.branch}`);if(r.status===404)return null;if(!r.ok)throw r;return (await r.json()).sha||null}
+let wq=Promise.resolve();const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function put(path,c64,msg,fresh){const run=async()=>{for(let t=0;t<4;t++){const body={message:msg,content:c64,branch:AUTH.branch};if(!fresh){const sh=await shaOf(path);if(sh)body.sha=sh}const r=await gh('contents/'+path,{method:'PUT',body:JSON.stringify(body)});if(r.ok){await sleep(900);return r.json()}if(t===3||(r.status!==409&&r.status!==422))throw r;await sleep(1200*(t+1))}};const q=wq.then(run,run);wq=q.catch(()=>{});return q}
+async function uploadPhoto(d,pre){const path=`photos/${pre}-${uid()}${uid()}.jpg`;try{await put(path,d.split(',')[1],'Add photo',true);cache[path]=d;return path}catch(e){alert('Photo upload failed: '+await why(e));return null}}
 async function ghRead(){const r=await gh(`contents/data.json?ref=${AUTH.branch}`,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}});if(r.status===401){localStorage.removeItem('tb_auth');AUTH=null;return null}return r.ok?JSON.parse(await r.text()):null}
 async function load(){
  try{AUTH=JSON.parse(localStorage.getItem('tb_auth'))}catch(e){AUTH=null}
@@ -127,8 +130,12 @@ async function load(){
  setStat('');render(true);
 }
 let timer,saving=false,dirty=false;
-function setStat(t){const e=$('#stat');e.style.display=t?'block':'none';e.textContent=t;if(t==='Saved')setTimeout(()=>{if(e.textContent==='Saved')setStat('')},2000)}
-async function push(){if(saving)return;saving=true;try{while(dirty){dirty=false;await put('data.json',b64(JSON.stringify(S,null,1)),'Update trip data')}setStat('Saved')}catch(e){dirty=true;setStat('Not saved · tap to retry')}saving=false}
+function setStat(t){const e=$('#stat');e.style.display=t?'block':'none';e.textContent=t;e.className='sub'+(t.startsWith('Not')?' err':'');if(t==='Saved')setTimeout(()=>{if(e.textContent==='Saved')setStat('')},2000)}
+async function why(e){if(e instanceof Response){let m='';try{m=(await e.clone().json()).message||''}catch(x){}
+ if(e.status===401)return 'token invalid, please log in again';
+ if(e.status===403||e.status===404)return `the token cannot write to this repository (needs Contents: Read and write) [${e.status}]`;
+ return `GitHub ${e.status} ${m}`}return 'network error'}
+async function push(){if(saving)return;saving=true;try{while(dirty){dirty=false;await put('data.json',b64(JSON.stringify(S,null,1)),'Update trip data')}setStat('Saved')}catch(e){dirty=true;setStat('Not saved: '+await why(e)+'. Tap this box to retry.')}saving=false}
 function save(){if(RO)return;dirty=true;setStat('Saving…');clearTimeout(timer);timer=setTimeout(push,1500)}
 const dt=i=>{const d=new Date(S.start+'T00:00:00');d.setDate(d.getDate()+i);return d};
 const short=i=>dt(i).toLocaleDateString('en-US',{month:'short',day:'numeric'});
