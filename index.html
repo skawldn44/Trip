@@ -31,8 +31,8 @@ svg.path{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
 .node .f{position:absolute;right:-4px;top:-6px;font-size:14px}
 #pawn{position:absolute;width:52px;height:52px;margin:calc(var(--ns)/-2 - 56px) 0 0 -26px;display:flex;align-items:flex-end;justify-content:center;font-size:40px;line-height:1;transition:left .7s cubic-bezier(.4,0,.2,1),top .7s cubic-bezier(.4,0,.2,1);pointer-events:none;z-index:2;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 5px 6px rgba(0,0,0,.3))}
 #pawn img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-#nav{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;background:var(--card);border-radius:99px;box-shadow:0 8px 24px var(--sh);padding:4px;z-index:5}
-#nav button{padding:10px 18px;border-radius:99px;font-weight:500}
+#nav{position:fixed;right:max(10px,calc(50vw - 230px));bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;background:var(--card);border-radius:99px;box-shadow:0 6px 18px var(--sh);padding:3px;z-index:5}
+#nav button{width:36px;height:36px;border-radius:50%;font-size:16px;line-height:1;display:grid;place-items:center}
 #nav button:active{background:var(--soft)}
 #nav .mid{color:var(--acc)}
 #scrim{position:fixed;inset:0;background:rgba(30,38,50,.3);opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
@@ -86,6 +86,7 @@ body.nomo *{transition-duration:.01s!important;animation:none!important}
 #stat{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;background:var(--card);border-radius:99px;padding:6px 14px;box-shadow:0 6px 20px var(--sh);font-size:13px;max-width:92%;text-align:center}
 .pend{background:var(--acc)!important;color:#fff!important;font-weight:600}
 .err{color:#d9534f!important;border:1px solid #d9534f;border-radius:14px!important}
+.pl{margin-bottom:14px}.pl [data-px]{color:var(--mute);padding:0 8px;font-size:20px}
 .ro .edit{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
@@ -97,7 +98,7 @@ body.nomo *{transition-duration:.01s!important;animation:none!important}
  <div class="bar"><i id="pg"></i></div>
  <div id="map"><div id="layer"></div><div id="pawn"></div></div>
 </div>
-<div id="nav"><button id="prev" aria-label="Preview previous day">↓ Prev</button><button class="mid" id="today">Today</button><button id="next" aria-label="Preview next day">Next ↑</button></div>
+<div id="nav"><button id="prev" aria-label="Preview previous day" title="Previous day">↑</button><button class="mid" id="today" aria-label="Back to today" title="Today">◎</button><button id="next" aria-label="Preview next day" title="Next day">↓</button></div>
 <div id="scrim"></div>
 <div id="sheet" role="dialog" aria-modal="true"><div class="sh"><button id="back" aria-label="Back">‹</button><h2 id="st"></h2><button id="x" aria-label="Close">✕</button></div><div id="sb"></div></div>
 <script>
@@ -107,7 +108,7 @@ const EMO=['🚶','✈️','🚗','🛵','🚲','🐱','🐻','🦊'];
 const ACC=['#7c8cf0','#6fb7a8','#e59aa8','#e0b36a','#5f6b7a'];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const mk=(time,title,place='')=>({id:uid(),time,title,place,memo:'',budget:'',prep:[],links:[],photos:[]});
+const mk=(time,title,place='')=>({id:uid(),time,title,places:place?[{l:'',n:place}]:[],memo:'',budget:'',prep:[],links:[],photos:[]});
 const sample=()=>({title:'Osaka, 5 days',start:'2027-01-15',n:5,cur:'₩',pos:null,theme:{acc:ACC[0],bg:null,pawn:{t:'e',v:'🚶'}},days:[
  {title:'Departure',items:[mk('09:30','Fly to Kansai','Incheon Airport'),mk('15:00','Hotel check-in','Namba, Osaka')],photos:[]},
  {title:'Food streets',items:[mk('11:00','Dotonbori walk','Dotonbori'),mk('18:00','Sushi dinner','Namba')],photos:[]},
@@ -128,7 +129,7 @@ async function load(){
  if(!d){try{const r=await fetch('data.json?'+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}}
  S=d||sample();RO=!AUTH;document.body.classList.toggle('ro',RO);
  S.theme=Object.assign(defT(),S.theme||{});delete S.pos;
- S.days.forEach(d=>{d.photos=d.photos||[];d.items.forEach(i=>Object.assign(i,{prep:i.prep||[],links:i.links||[],photos:i.photos||[],budget:i.budget||''}))});
+ S.days.forEach(d=>{d.photos=d.photos||[];d.items.forEach(i=>{Object.assign(i,{prep:i.prep||[],links:i.links||[],photos:i.photos||[],budget:i.budget||'',places:i.places||(i.place?[{l:'',n:i.place}]:[])});delete i.place})});
  setStat('');render(true);
 }
 let timer,rt,saving=false,dirty=false;
@@ -217,6 +218,7 @@ function cutout(src,tol){return new Promise(res=>{const im=new Image;im.onload=(
 function photos(arr){return `<div class="ph">${arr.map((p,k)=>`<div><img src="${esc(imgSrc(p))}" alt="Photo ${k+1}"><button class="edit" data-p="${k}" aria-label="Remove photo">×</button></div>`).join('')}</div>${arr.length?'':'<div class="empty">No photos yet.</div>'}<label class="btn edit" style="margin-top:6px">Add photos<input type="file" accept="image/*" multiple hidden id="up"></label>`}
 function bindPhotos(sb,arr){sb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{arr.splice(+b.dataset.p,1);save();draw()});const u=$('#up');if(u)u.onchange=async e=>{for(const f of e.target.files)arr.push(await shrink(f));save();draw()}}
 const cost=n=>(+n||0).toLocaleString('en-US');
+const subPl=it=>{const a=it.places.filter(q=>q.n).map(q=>q.n);return a[0]+(a.length>1?` +${a.length-1} more`:'')};
 function itemDone(i,it){const c=cur();if(i<c)return true;if(i>c||prev!=null)return false;const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');return !!it.time&&it.time<=hm}
 function dayV(sb){
  const D=S.days[view.i];D.items.sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
@@ -224,7 +226,7 @@ function dayV(sb){
  const tot=D.items.reduce((s,i)=>s+(+i.budget||0),0);
  sb.innerHTML=`<input id="dti" placeholder="Theme of the day" value="${esc(D.title||'')}" ${RO?'readonly':''} style="font-weight:500;font-size:16px;margin-top:6px">${view.i<cur()?'<div class="sub" style="color:var(--acc);margin:8px 2px 0">✓ Completed</div>':''}
  <div class="sec">Plan<span>${tot?S.cur+cost(tot):''}</span></div>`+
- (D.items.length?D.items.map(it=>{const d=itemDone(view.i,it);return `<button class="it ${d?'done':''}" data-id="${it.id}"><span class="ck">${d?'✓':''}</span><span class="t">${esc(it.time||'—')}</span><span><b>${esc(it.title)}</b>${it.place?`<small>${esc(it.place)}</small>`:''}</span><span class="c">›</span></button>`}).join(''):'<div class="empty">Nothing planned yet.</div>')+
+ (D.items.length?D.items.map(it=>{const d=itemDone(view.i,it);return `<button class="it ${d?'done':''}" data-id="${it.id}"><span class="ck">${d?'✓':''}</span><span class="t">${esc(it.time||'—')}</span><span><b>${esc(it.title)}</b>${it.places.some(q=>q.n)?`<small>${esc(subPl(it))}</small>`:''}</span><span class="c">›</span></button>`}).join(''):'<div class="empty">Nothing planned yet.</div>')+
  `<div class="row edit" style="margin-top:12px"><input type="time" id="nt" style="width:110px"><input id="nn" placeholder="Add a stop"><button class="btn pri" id="add">Add</button></div>
  <div class="sec">Day photos</div>${photos(D.photos)}`;
  $('#dti').oninput=e=>{D.title=e.target.value;save()};
@@ -232,13 +234,13 @@ function dayV(sb){
  const add=()=>{const n=$('#nn').value.trim();if(!n)return $('#nn').focus();D.items.push(mk($('#nt').value,n));save();draw()};
  $('#add').onclick=add;$('#nn').onkeydown=e=>{if(e.key==='Enter')add()};bindPhotos(sb,D.photos);
 }
-const mapBox=p=>p?`<iframe loading="lazy" title="Map" src="https://maps.google.com/maps?q=${encodeURIComponent(p)}&output=embed" style="width:100%;height:170px;border:0;border-radius:14px;margin-top:8px"></iframe><a class="btn" style="margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(p)}">Open in Maps</a>`:'';
+const mapBox=p=>p?`<iframe loading="lazy" title="Map" src="https://maps.google.com/maps?q=${encodeURIComponent(p)}&output=embed" style="width:100%;height:140px;border:0;border-radius:14px;margin-top:8px"></iframe><a class="btn" style="margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(p)}">Open in Maps</a>`:'';
 function itemV(sb){
  const D=S.days[view.i],it=D.items.find(x=>x.id===view.id);if(!it){view={t:'day',i:view.i};return draw()}
  $('#st').textContent='Stop details';const rd=RO?'readonly':'';
  sb.innerHTML=`<label class="k">Title</label><input id="a-title" value="${esc(it.title)}" ${rd}>
  <div class="row"><div style="width:120px"><label class="k">Time</label><input type="time" id="a-time" value="${esc(it.time)}" ${rd}></div><div style="flex:1"><label class="k">Budget (${S.cur})</label><input type="number" inputmode="decimal" id="a-budget" value="${esc(it.budget)}" ${rd}></div></div>
- <label class="k">Location</label><input id="a-place" value="${esc(it.place)}" placeholder="Search a place" ${rd}><div id="mb">${mapBox(it.place)}</div>
+ <div class="sec">Locations</div><div id="pls"></div><div class="row edit"><button class="btn" id="addpl">+ Add location</button></div>
  <label class="k">Notes</label><textarea id="a-memo" ${rd}>${esc(it.memo)}</textarea>
  <div class="sec">Things to bring</div><div>${it.prep.map((q,k)=>`<div class="chk ${q.d?'on':''}"><input type="checkbox" data-k="${k}" ${q.d?'checked':''} ${RO?'disabled':''}><span>${esc(q.t)}</span><button class="edit" data-x="${k}" aria-label="Remove">×</button></div>`).join('')||'<div class="empty">Nothing yet.</div>'}</div>
  <div class="row edit"><input id="np" placeholder="Add item"><button class="btn" id="npb">Add</button></div>
@@ -248,7 +250,11 @@ function itemV(sb){
  <div class="edit" style="margin-top:28px"><button class="btn" id="del">Delete stop</button></div>`;
  const bind=(id,k)=>$(id).oninput=e=>{it[k]=e.target.value;save()};
  bind('#a-title','title');bind('#a-time','time');bind('#a-budget','budget');bind('#a-memo','memo');
- $('#a-place').oninput=e=>{it.place=e.target.value;save()};$('#a-place').onchange=()=>{$('#mb').innerHTML=mapBox(it.place)};
+ const pls=()=>{$('#pls').innerHTML=it.places.map((q,k)=>`<div class="pl" data-k="${k}"><div class="row"><input class="pl-l" placeholder="Label (Lunch, Shop…)" value="${esc(q.l)}" ${rd} style="width:42%"><input class="pl-n" placeholder="Search a place" value="${esc(q.n)}" ${rd}><button class="edit" data-px aria-label="Remove location">×</button></div><div class="mbx">${mapBox(q.n)}</div></div>`).join('')||'<div class="empty">No locations yet.</div>';
+  $('#pls').querySelectorAll('.pl').forEach(el=>{const q=it.places[+el.dataset.k],n=el.querySelector('.pl-n');
+   el.querySelector('.pl-l').oninput=e=>{q.l=e.target.value;save()};n.oninput=e=>{q.n=e.target.value;save()};n.onchange=()=>{el.querySelector('.mbx').innerHTML=mapBox(q.n)};
+   el.querySelector('[data-px]').onclick=()=>{it.places.splice(+el.dataset.k,1);save();pls()}})};
+ pls();$('#addpl').onclick=()=>{it.places.push({l:'',n:''});save();pls();const a=$('#pls').querySelectorAll('.pl-n');a[a.length-1].focus()};
  sb.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{it.prep[+c.dataset.k].d=c.checked?1:0;save();c.parentNode.classList.toggle('on',c.checked)});
  sb.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{it.prep.splice(+b.dataset.x,1);save();draw()});
  sb.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{it.links.splice(+b.dataset.l,1);save();draw()});
