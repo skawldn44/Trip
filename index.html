@@ -87,6 +87,10 @@ body.nomo *{transition-duration:.01s!important;animation:none!important}
 .pend{background:var(--acc)!important;color:#fff!important;font-weight:600}
 .err{color:#d9534f!important;border:1px solid #d9534f;border-radius:14px!important}
 .pl{margin-bottom:14px}.pl [data-px]{color:var(--mute);padding:0 8px;font-size:20px}
+.grip{color:var(--mute);padding:0 4px;font-size:18px;letter-spacing:-3px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#pls.drag .mbx{display:none}
+.pl.lift{position:relative;z-index:3;background:var(--card);border-radius:12px;box-shadow:0 8px 24px var(--sh)}
+.pl.dropb{box-shadow:0 -3px 0 var(--acc)}.pl.dropa{box-shadow:0 3px 0 var(--acc)}
 .ro .edit{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
@@ -250,10 +254,17 @@ function itemV(sb){
  <div class="edit" style="margin-top:28px"><button class="btn" id="del">Delete stop</button></div>`;
  const bind=(id,k)=>$(id).oninput=e=>{it[k]=e.target.value;save()};
  bind('#a-title','title');bind('#a-time','time');bind('#a-budget','budget');bind('#a-memo','memo');
- const pls=()=>{$('#pls').innerHTML=it.places.map((q,k)=>`<div class="pl" data-k="${k}"><div class="row"><input class="pl-l" placeholder="Label (Lunch, Shop…)" value="${esc(q.l)}" ${rd} style="width:42%"><input class="pl-n" placeholder="Search a place" value="${esc(q.n)}" ${rd}><button class="edit" data-px aria-label="Remove location">×</button></div><div class="mbx">${mapBox(q.n)}</div></div>`).join('')||'<div class="empty">No locations yet.</div>';
+ const pls=()=>{$('#pls').innerHTML=it.places.map((q,k)=>`<div class="pl" data-k="${k}"><div class="row"><button class="grip edit" data-g aria-label="Drag to reorder">⋮⋮</button><input class="pl-l" placeholder="Label (Lunch, Shop…)" value="${esc(q.l)}" ${rd} style="width:42%"><input class="pl-n" placeholder="Search a place" value="${esc(q.n)}" ${rd}><button class="edit" data-px aria-label="Remove location">×</button></div><div class="mbx">${mapBox(q.n)}</div></div>`).join('')||'<div class="empty">No locations yet.</div>';
   $('#pls').querySelectorAll('.pl').forEach(el=>{const q=it.places[+el.dataset.k],n=el.querySelector('.pl-n');
    el.querySelector('.pl-l').oninput=e=>{q.l=e.target.value;save()};n.oninput=e=>{q.n=e.target.value;save()};n.onchange=()=>{el.querySelector('.mbx').innerHTML=mapBox(q.n)};
-   el.querySelector('[data-px]').onclick=()=>{it.places.splice(+el.dataset.k,1);save();pls()}})};
+   el.querySelector('[data-px]').onclick=()=>{it.places.splice(+el.dataset.k,1);save();pls()};
+   const g=el.querySelector('[data-g]');
+   g.onpointerdown=e=>{e.preventDefault();g.setPointerCapture(e.pointerId);const box=$('#pls'),cards=[...box.querySelectorAll('.pl')],from=+el.dataset.k;let to=from;
+    box.classList.add('drag');el.classList.add('lift');const R=cards.map(c=>c.getBoundingClientRect()),others=cards.filter(c=>c!==el),mid=R[from].top+R[from].height/2;
+    g.onpointermove=ev=>{el.style.transform=`translateY(${ev.clientY-mid}px)`;to=0;cards.forEach((c,i)=>{if(i!==from&&ev.clientY>R[i].top+R[i].height/2)to++});
+     others.forEach((c,i)=>{c.classList.toggle('dropb',i===to);c.classList.toggle('dropa',to===others.length&&i===others.length-1)})};
+    const end=()=>{g.onpointermove=g.onpointerup=g.onpointercancel=null;box.classList.remove('drag');if(to!==from){const[m]=it.places.splice(from,1);it.places.splice(to,0,m);save()}pls()};
+    g.onpointerup=g.onpointercancel=end}})};
  pls();$('#addpl').onclick=()=>{it.places.push({l:'',n:''});save();pls();const a=$('#pls').querySelectorAll('.pl-n');a[a.length-1].focus()};
  sb.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{it.prep[+c.dataset.k].d=c.checked?1:0;save();c.parentNode.classList.toggle('on',c.checked)});
  sb.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{it.prep.splice(+b.dataset.x,1);save();draw()});
