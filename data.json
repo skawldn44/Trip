@@ -32,23 +32,45 @@
      "id": "fzevytg",
      "time": "09:30",
      "title": "Vacation start",
-     "place": "SFO airport terminal 1",
      "memo": "",
      "budget": "",
      "prep": [],
      "links": [],
-     "photos": []
+     "photos": [],
+     "places": [
+      {
+       "l": "",
+       "n": "SFO airport terminal 1"
+      }
+     ]
     },
     {
      "id": "7gvxrk5",
      "time": "16:30",
      "title": "china town",
-     "place": "",
      "memo": "",
      "budget": "0",
      "prep": [],
      "links": [],
-     "photos": []
+     "photos": [],
+     "places": [
+      {
+       "l": "snack",
+       "n": "colden gate fourtune cookie factory"
+      },
+      {
+       "l": "dinner",
+       "n": "chong qing xiao mian, sf"
+      },
+      {
+       "l": "drink",
+       "n": "buddah rounge, sf"
+      },
+      {
+       "l": "snack",
+       "n": "good mong kok bakery"
+      }
+     ]
     }
    ],
    "photos": []
@@ -75,12 +97,17 @@
      "id": "09enh5n",
      "time": "13:00",
      "title": "Fly home",
-     "place": "Kansai Airport",
      "memo": "",
      "budget": "",
      "prep": [],
      "links": [],
-     "photos": []
+     "photos": [],
+     "places": [
+      {
+       "l": "",
+       "n": "Kansai Airport"
+      }
+     ]
     }
    ],
    "photos": []
