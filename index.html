@@ -84,6 +84,7 @@ input[type=range]{padding:0;background:none;accent-color:var(--acc)}
 #acc{width:44px;height:36px;padding:0;border:0;background:none;cursor:pointer}
 body.nomo *{transition-duration:.01s!important;animation:none!important}
 #stat{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;background:var(--card);border-radius:99px;padding:6px 14px;box-shadow:0 6px 20px var(--sh);font-size:13px;max-width:92%;text-align:center}
+.pend{background:var(--acc)!important;color:#fff!important;font-weight:600}
 .err{color:#d9534f!important;border:1px solid #d9534f;border-radius:14px!important}
 .ro .edit{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
@@ -131,17 +132,21 @@ async function load(){
  setStat('');render(true);
 }
 let timer,rt,saving=false,dirty=false;
-function setStat(t){const e=$('#stat');e.style.display=t?'block':'none';e.textContent=t;e.className='sub'+(t.startsWith('Not')?' err':'');if(t==='Saved')setTimeout(()=>{if(e.textContent==='Saved')setStat('')},2000)}
+function setStat(t){const e=$('#stat');e.style.display=t?'block':'none';e.textContent=t;e.className='sub'+(t.startsWith('Not')?' err':t==='Save changes'?' pend':'');if(t==='Saved')setTimeout(()=>{if(e.textContent==='Saved')setStat('')},2000)}
 async function why(e){if(e instanceof Response){let m='';try{m=(await e.clone().json()).message||''}catch(x){}
  if(e.status===401)return 'token invalid, please log in again';
  if(e.status===403||e.status===404)return `the token cannot write to this repository (needs Contents: Read and write) [${e.status}]`;
  return `GitHub ${e.status} ${m}`}return 'network error'}
+async function flush(){const up=async v=>{if(typeof v==='string'&&v.startsWith('data:')){const path=`photos/p-${uid()}${uid()}.jpg`;await put(path,v.split(',')[1],'Add photo',true);cache[path]=v;return path}return v};
+ for(const D of S.days){for(let k=0;k<D.photos.length;k++)D.photos[k]=await up(D.photos[k]);for(const it of D.items)for(let k=0;k<it.photos.length;k++)it.photos[k]=await up(it.photos[k])}
+ if(S.theme.bg)S.theme.bg=await up(S.theme.bg)}
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 async function synced(){try{const r=await ghRead();return !!r&&JSON.stringify(r)===JSON.stringify(S)}catch(e){return false}}
 async function push(){if(saving)return;saving=true;clearTimeout(rt);setStat('Saving…');
- try{while(dirty){dirty=false;await put('data.json',b64(JSON.stringify(S,null,1)),'Update trip data')}setStat('Saved')}
- catch(e){const w=await why(e);if(await synced()){dirty=false;setStat('Saved')}else{dirty=true;setStat('Not saved: '+w+'. Tap this box to retry.');rt=setTimeout(()=>{if(dirty)push()},10000)}}
+ try{while(dirty){dirty=false;await flush();await put('data.json',b64(JSON.stringify(S,null,1)),'Update trip data')}setStat('Saved')}
+ catch(e){const w=await why(e);if(await synced()){dirty=false;setStat('Saved')}else{dirty=true;setStat('Not saved: '+w+'. Tap this box to retry.')}}
  saving=false}
-function save(){if(RO)return;dirty=true;setStat('Saving…');clearTimeout(rt);clearTimeout(timer);timer=setTimeout(push,1500)}
+function save(){if(RO)return;dirty=true;setStat('Save changes')}
 const dt=i=>{const d=new Date(S.start+'T00:00:00');d.setDate(d.getDate()+i);return d};
 const short=i=>dt(i).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const long=i=>dt(i).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
@@ -210,7 +215,7 @@ function cutout(src,tol){return new Promise(res=>{const im=new Image;im.onload=(
  if(x1<x0){res(src);return}
  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);res(o.toDataURL('image/png'))};im.src=src})}
 function photos(arr){return `<div class="ph">${arr.map((p,k)=>`<div><img src="${esc(imgSrc(p))}" alt="Photo ${k+1}"><button class="edit" data-p="${k}" aria-label="Remove photo">×</button></div>`).join('')}</div>${arr.length?'':'<div class="empty">No photos yet.</div>'}<label class="btn edit" style="margin-top:6px">Add photos<input type="file" accept="image/*" multiple hidden id="up"></label>`}
-function bindPhotos(sb,arr){sb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{arr.splice(+b.dataset.p,1);save();draw()});const u=$('#up');if(u)u.onchange=async e=>{setStat('Uploading…');for(const f of e.target.files){const q=await uploadPhoto(await shrink(f),'p');if(q)arr.push(q)}save();draw()}}
+function bindPhotos(sb,arr){sb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{arr.splice(+b.dataset.p,1);save();draw()});const u=$('#up');if(u)u.onchange=async e=>{for(const f of e.target.files)arr.push(await shrink(f));save();draw()}}
 const cost=n=>(+n||0).toLocaleString('en-US');
 function itemDone(i,it){const c=cur();if(i<c)return true;if(i>c||prev!=null)return false;const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');return !!it.time&&it.time<=hm}
 function dayV(sb){
@@ -293,7 +298,7 @@ function setV(sb){
  $('#acc').oninput=e=>{T.acc=e.target.value;save();theme()};
  sb.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{T.acc=b.dataset.a;$('#acc').value=T.acc;save();theme()});
  sb.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{T.pawn={t:'e',v:b.dataset.e};ch();draw()});
- $('#bgu').onchange=async e=>{setStat('Uploading…');const q=await uploadPhoto(await shrink(e.target.files[0],1200,.7),'bg');if(q){T.bg=q;ch();draw()}};
+ $('#bgu').onchange=async e=>{T.bg=await shrink(e.target.files[0],1200,.7);ch();draw()};
  if($('#bgx'))$('#bgx').onclick=()=>{T.bg=null;ch();draw()};
  $('#pwu').onchange=async e=>{const f=e.target.files[0],src=await shrink(f,200,.9,f.type==='image/png'?'image/png':'image/jpeg');T.pawn={t:'i',src,v:await cutout(src,T.cut)};ch();draw()};
  if($('#cut'))$('#cut').onchange=async e=>{T.cut=+e.target.value;T.pawn.v=await cutout(T.pawn.src,T.cut);ch()};
