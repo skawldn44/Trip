@@ -84,13 +84,33 @@
    "items": [
     {
      "id": "afekhvs",
-     "time": "",
+     "time": "10:10",
      "title": "alcatraz tour",
-     "places": [],
+     "places": [
+      {
+       "l": "cruise depart",
+       "n": "Pier 33 Alcatraz Landing San Francisco, CA"
+      },
+      {
+       "l": "lunch",
+       "n": "in n out bergur,sf"
+      },
+      {
+       "l": "",
+       "n": "pier 39"
+      },
+      {
+       "l": "dinner",
+       "n": "tad's stakehouse"
+      }
+     ],
      "memo": "",
      "budget": "",
      "prep": [],
-     "links": [],
+     "links": [
+      "https://blog.naver.com/lucky__lucy/224252982083",
+      "https://alcatrazcitycruises.com/tickets/alcatraz-day-tour"
+     ],
      "photos": []
     }
    ],
