@@ -14,7 +14,7 @@
   "shape": "c",
   "size": 70,
   "line": "dash",
-  "lw": 3,
+  "lw": 6,
   "amp": 27,
   "font": "sans",
   "titles": true,
@@ -29,9 +29,9 @@
    "items": [
     {
      "id": "fzevytg",
-     "time": "15:00",
-     "title": "",
-     "place": "Namba, Osaka",
+     "time": "08:00",
+     "title": "Vacation start",
+     "place": "양주시 화합로 1791-1",
      "memo": "",
      "budget": "",
      "prep": [],
