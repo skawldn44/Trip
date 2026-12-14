@@ -231,13 +231,18 @@
    "photos": []
   },
   {
-   "title": "Free day",
+   "title": "lombard St",
    "items": [
     {
      "id": "ywm3lzc",
      "time": "",
-     "title": "https://break-t.tistory.com/2894",
-     "places": [],
+     "title": "lombard St",
+     "places": [
+      {
+       "l": "",
+       "n": "lombard St"
+      }
+     ],
      "memo": "",
      "budget": "",
      "prep": [],
@@ -248,7 +253,7 @@
    "photos": []
   },
   {
-   "title": "Back home",
+   "title": "",
    "items": [
     {
      "id": "09enh5n",
