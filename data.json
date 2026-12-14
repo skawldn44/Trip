@@ -80,7 +80,7 @@
    "photos": []
   },
   {
-   "title": "Alcatraz / Pier 39",
+   "title": "Alcatraz /  lombard St",
    "items": [
     {
      "id": "afekhvs",
@@ -106,13 +106,13 @@
      "photos": []
     },
     {
-     "id": "eptbcr9",
-     "time": "13:10",
-     "title": "pier 39",
+     "id": "vcaqf8w",
+     "time": "15:00",
+     "title": "lombard St",
      "places": [
       {
        "l": "",
-       "n": "pier39"
+       "n": " lombard St"
       }
      ],
      "memo": "",
@@ -231,16 +231,27 @@
    "photos": []
   },
   {
-   "title": "the painted ladies / lombard St",
+   "title": "Pier 39 / Ferry Building / coit tower",
    "items": [
     {
-     "id": "iyucuz5",
-     "time": "10:00",
-     "title": "the painted ladies",
+     "id": "ge7snkb",
+     "time": "11:00",
+     "title": "Pier 39",
+     "places": [],
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [],
+     "photos": []
+    },
+    {
+     "id": "2ccvnjq",
+     "time": "16:01",
+     "title": "Ferry Building",
      "places": [
       {
        "l": "",
-       "n": "the painted ladies"
+       "n": "Ferry Building"
       }
      ],
      "memo": "",
@@ -250,31 +261,10 @@
      "photos": []
     },
     {
-     "id": "ywm3lzc",
+     "id": "9bwy8w1",
      "time": "",
-     "title": "lombard St",
-     "places": [
-      {
-       "l": "",
-       "n": "lombard St"
-      }
-     ],
-     "memo": "",
-     "budget": "",
-     "prep": [],
-     "links": [],
-     "photos": []
-    },
-    {
-     "id": "8kvcf5f",
-     "time": "",
-     "title": "soceer",
-     "places": [
-      {
-       "l": "",
-       "n": "James P. Lang Athletic Fields"
-      }
-     ],
+     "title": "coit tower",
+     "places": [],
      "memo": "",
      "budget": "",
      "prep": [],
@@ -340,6 +330,22 @@
      "links": [
       "https://www.famsf.org/visit/de-young"
      ],
+     "photos": []
+    },
+    {
+     "id": "ivlejre",
+     "time": "17:05",
+     "title": "the painted ladies",
+     "places": [
+      {
+       "l": "",
+       "n": "the painted ladies"
+      }
+     ],
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [],
      "photos": []
     }
    ],
