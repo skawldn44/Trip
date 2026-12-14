@@ -26,7 +26,7 @@
  },
  "days": [
   {
-   "title": "Departure/ china town",
+   "title": "Departure/ Chinia Town",
    "items": [
     {
      "id": "fzevytg",
@@ -80,7 +80,7 @@
    "photos": []
   },
   {
-   "title": "alcatraz tour",
+   "title": "Alcatraz / Pier 39",
    "items": [
     {
      "id": "afekhvs",
@@ -94,14 +94,6 @@
       {
        "l": "lunch",
        "n": "in n out bergur,sf"
-      },
-      {
-       "l": "",
-       "n": "pier 39"
-      },
-      {
-       "l": "dinner",
-       "n": "tad's stakehouse"
       }
      ],
      "memo": "",
@@ -112,13 +104,130 @@
       "https://alcatrazcitycruises.com/tickets/alcatraz-day-tour"
      ],
      "photos": []
+    },
+    {
+     "id": "eptbcr9",
+     "time": "13:10",
+     "title": "pier 39",
+     "places": [
+      {
+       "l": "",
+       "n": "pier39"
+      }
+     ],
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [],
+     "photos": []
+    },
+    {
+     "id": "pik2boh",
+     "time": "20:10",
+     "title": "tad's stakehouse",
+     "places": [
+      {
+       "l": "dinner",
+       "n": "tad's stake house"
+      }
+     ],
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [],
+     "photos": []
     }
    ],
    "photos": []
   },
   {
-   "title": "Silicon valley day ",
-   "items": [],
+   "title": "Silicon Valley  ",
+   "items": [
+    {
+     "id": "ougmcfv",
+     "time": "",
+     "title": "google plex",
+     "places": [
+      {
+       "l": "",
+       "n": "google plex"
+      }
+     ],
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [],
+     "photos": []
+    },
+    {
+     "id": "5spspzs",
+     "time": "",
+     "title": "apple park",
+     "places": [
+      {
+       "l": "",
+       "n": "apple park"
+      }
+     ],
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [],
+     "photos": []
+    },
+    {
+     "id": "ml4m0m1",
+     "time": "",
+     "title": "intel museum",
+     "places": [
+      {
+       "l": "",
+       "n": "intel museum"
+      }
+     ],
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [],
+     "photos": []
+    },
+    {
+     "id": "7kz6kd8",
+     "time": "",
+     "title": "cathedral basilica of St.joseph",
+     "places": [
+      {
+       "l": "",
+       "n": "cathedral basilica of St.joseph"
+      }
+     ],
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [
+      "https://blog.naver.com/welasvegas/222262741111"
+     ],
+     "photos": []
+    },
+    {
+     "id": "34cvqly",
+     "time": "",
+     "title": "san jose museum of art",
+     "places": [
+      {
+       "l": "",
+       "n": "san jose museum of art"
+      }
+     ],
+     "memo": "",
+     "budget": "",
+     "prep": [],
+     "links": [
+      "https://sjmusart.org/hours-and-admissions"
+     ],
+     "photos": []
+    }
+   ],
    "photos": []
   },
   {
