@@ -14,7 +14,7 @@
   "mode": "dark",
   "shape": "c",
   "size": 70,
-  "line": "dash",
+  "line": "solid",
   "lw": 6,
   "amp": 27,
   "font": "sans",
